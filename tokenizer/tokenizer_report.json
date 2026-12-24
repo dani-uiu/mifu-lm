@@ -1,0 +1,26 @@
+{
+ "4k": {
+  "vocab": 4096,
+  "json_compact_bytes": 109327,
+  "json_gz_bytes": 37365,
+  "json_pretty_bytes": 265210,
+  "chars_per_token": {
+   "books": 2.789,
+   "stories": 3.611,
+   "web": 3.261,
+   "wiki": 3.036
+  }
+ },
+ "16k": {
+  "vocab": 16384,
+  "json_compact_bytes": 505011,
+  "json_gz_bytes": 169720,
+  "json_pretty_bytes": 1152414,
+  "chars_per_token": {
+   "books": 3.352,
+   "stories": 3.905,
+   "web": 4.249,
+   "wiki": 3.895
+  }
+ }
+}

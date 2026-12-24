@@ -1,0 +1,31 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.token
+hf_token*
+
+# Datos, checkpoints y pesos (viven en F:\Proyectos\lm-data, fuera de git)
+data/
+lm-data/
+checkpoints/
+logs/
+export/
+*.pt
+*.bin
+*.safetensors
+*.npy
+*.parquet
+*.jsonl
+*.jsonl.gz
+*.arrow
+*.log
+
+# Excepción: el tokenizer comprimido sí va al repo
+!tokenizer/*.json.gz
+
+# Sistema
+Thumbs.db
+.DS_Store
