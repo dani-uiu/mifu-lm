@@ -4,17 +4,21 @@
 #
 # Uso (desde la raíz del repo):
 #   powershell -ExecutionPolicy Bypass -File scripts\train_loop.ps1 -Config configs\dami.json
+#   (opcional: -RunName dami-qat para guardar checkpoints y logs con otro nombre)
 param(
     [Parameter(Mandatory = $true)][string]$Config,
     [string]$Python = "C:\Proyectos\.venv\Scripts\python.exe",
-    [int]$MaxRestarts = 50
+    [int]$MaxRestarts = 50,
+    [string]$RunName = ""
 )
+$extra = @()
+if ($RunName -ne "") { $extra = @("--run-name", $RunName) }
 $env:PYTHONUNBUFFERED = "1"
 $env:PYTHONIOENCODING = "utf-8"
 $restarts = 0
 while ($true) {
     Write-Output ("[{0}] arranco train.py (reinicios: {1})" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $restarts)
-    & $Python src\train.py --config $Config
+    & $Python src\train.py --config $Config @extra
     $code = $LASTEXITCODE
     if ($code -eq 0) { Write-Output "entrenamiento terminado"; exit 0 }
     if ($code -eq 3) { Write-Output "divergencia: no reinicio; bajar lr_peak y reanudar a mano"; exit 3 }
