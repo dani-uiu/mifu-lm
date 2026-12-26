@@ -77,6 +77,8 @@ def main():
     ap.add_argument("--tok-root", default=None, help="carpeta con <fuente>/tokens.bin; por defecto LM_DATA/<tok_dir>")
     ap.add_argument("--max-steps", type=int, default=0, help="detener tras N pasos (prueba de tubería)")
     ap.add_argument("--micro-batch", type=int, default=0)
+    ap.add_argument("--target-tokens", type=float, default=0,
+                    help="cambiar la meta de tokens al reanudar (solo antes de que empiece el decaimiento)")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
     run = a.run_name or cfg["name"]
@@ -121,6 +123,12 @@ def main():
         if "target_tokens" in ck:  # la meta vigente viaja con el checkpoint
             cfg["target_tokens"] = ck["target_tokens"]
         print(f"reanudado en el paso {step}", flush=True)
+    if a.target_tokens:
+        new = dict(cfg, target_tokens=int(a.target_tokens))
+        if step >= schedule(new)[2]:
+            sys.exit(f"no se puede cambiar la meta: el paso {step} ya pasó el inicio del decaimiento de la nueva meta")
+        print(f"meta de tokens: {cfg['target_tokens']/1e6:,.0f}M -> {new['target_tokens']/1e6:,.0f}M", flush=True)
+        cfg["target_tokens"] = new["target_tokens"]
 
     tps, total, decay_start = schedule(cfg)
     accum = cfg["batch_seqs"] // cfg["micro_batch"]

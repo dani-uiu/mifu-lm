@@ -20,7 +20,7 @@ MODELS = {
     "mifu": {"tok": "16k", "target": 4800e6,
              "stable": {"web": 0.50, "wiki": 0.25, "stories": 0.20, "books": 0.05},
              "decay": {"web": 0.30, "wiki": 0.35, "stories": 0.30, "books": 0.05}},
-    "tiki": {"tok": "16k", "target": 5800e6,
+    "tiki": {"tok": "16k", "target": 8000e6,
              "stable": {"web": 0.55, "wiki": 0.25, "stories": 0.15, "books": 0.05},
              "decay": {"web": 0.35, "wiki": 0.35, "stories": 0.20, "books": 0.10}},
 }
