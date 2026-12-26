@@ -193,8 +193,22 @@ def main():
             print(line, file=logf, flush=True)
             t0, tok_since = time.time(), 0
         if step % cfg["val_every"] == 0 or step == end:
+            # con QAT activo se valida con los pesos cuantizados (los del entregable int4), no los latentes
+            saved = {}
+            if qat_start is not None and step >= qat_start:
+                with torch.no_grad():
+                    for n, p in model.named_parameters():
+                        if p.dim() == 2:
+                            saved[n] = p.detach().clone()
+                            p.copy_(fake_quant(p, qat_group))
             last_val = evaluate(model, val_root, sources + ["books"], mcfg.context, device,
                                 max_tokens=cfg.get("val_max_tokens", 0))
+            if saved:
+                with torch.no_grad():
+                    for n, p in model.named_parameters():
+                        if n in saved:
+                            p.copy_(saved[n])
+                del saved
             v = last_val.get("mixed", {}).get("loss", float("inf"))
             msg = "val " + " | ".join(f"{s} {r['loss']:.4f} nats {r['bpb']:.4f} bpb" for s, r in last_val.items())
             print(f"paso {step} {msg}", flush=True)
